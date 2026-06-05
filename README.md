@@ -1,103 +1,172 @@
-# 🎓 Edu - Educador Financeiro Inteligente
+<div align="center">
 
-> Agente de IA Generativa que ensina conceitos de finanças pessoais de forma simples e personalizada, usando os próprios dados do cliente como exemplos práticos.
+# Edu — Intelligent Financial Educator
 
-## 💡 O Que é o Edu?
+**Local LLM agent that teaches personal finance concepts using the client's own data as practical examples.**
 
-O Edu é um educador financeiro que **ensina**, não recomenda. Ele explica conceitos como reserva de emergência, tipos de investimentos e análise de gastos usando uma abordagem didática e exemplos concretos baseados no perfil do cliente.
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.com/)
 
-**O que o Edu faz:**
-- ✅ Explica conceitos financeiros de forma simples
-- ✅ Usa dados do cliente como exemplos práticos
-- ✅ Responde dúvidas sobre produtos financeiros
-- ✅ Analisa padrões de gastos de forma educativa
+</div>
 
-**O que o Edu NÃO faz:**
-- ❌ Não recomenda investimentos específicos
-- ❌ Não acessa dados bancários sensíveis
-- ❌ Não substitui um profissional certificado
+---
 
-## 🏗️ Arquitetura
+## Overview
+
+**Edu** is a generative AI agent designed to **teach, not advise**. It explains personal finance concepts — emergency funds, investment types, spending patterns — using the client's own transaction history and investor profile as concrete, personalised examples.
+
+The entire stack runs **100% locally via Ollama**, with no data sent to external APIs. Anti-hallucination strategies are documented and measurable, and the agent operates within a clearly defined scope boundary: financial education only, never investment recommendations.
+
+---
+
+## What Edu Does — and Does Not Do
+
+| Edu does | Edu does not |
+|---|---|
+| Explain financial concepts in plain language | Recommend specific investments |
+| Use the client's own data as teaching examples | Access sensitive banking data |
+| Answer questions about financial products | Replace a certified financial advisor |
+| Analyse spending patterns educationally | Make decisions on the client's behalf |
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    A[Usuário] --> B[Streamlit]
-    B --> C[Ollama - LLM Local]
-    C --> D[Base de Conhecimento]
+    A[User] --> B[Streamlit]
+    B --> C[Ollama - Local LLM]
+    C --> D[Knowledge Base]
     D --> C
-    C --> E[Resposta Educativa]
+    C --> E[Educational Response]
 ```
 
-**Stack:**
-- Interface: Streamlit
-- LLM: Ollama (modelo local `gpt-oss`)
-- Dados: JSON/CSV mockados
+---
 
-## 📁 Estrutura do Projeto
+## Tech Stack
 
-```
-├── data/                          # Base de conhecimento
-│   ├── perfil_investidor.json     # Perfil do cliente
-│   ├── transacoes.csv             # Histórico financeiro
-│   ├── historico_atendimento.csv  # Interações anteriores
-│   └── produtos_financeiros.json  # Produtos para ensino
+| Layer | Technology |
+|---|---|
+| Interface | Streamlit |
+| LLM | Ollama — local model `gpt-oss` |
+| Data | Mocked JSON / CSV files |
+
+---
+
+## Project Structure
+
+```plaintext
+├── data/                             # Agent knowledge base
+│   ├── perfil_investidor.json        # Client investor profile
+│   ├── transacoes.csv                # Financial transaction history
+│   ├── historico_atendimento.csv     # Previous interaction history
+│   └── produtos_financeiros.json     # Financial products for teaching
 │
-├── docs/                          # Documentação completa
-│   ├── 01-documentacao-agente.md  # Caso de uso e persona
-│   ├── 02-base-conhecimento.md    # Estratégia de dados
-│   ├── 03-prompts.md              # System prompt e exemplos
-│   ├── 04-metricas.md             # Avaliação de qualidade
-│   └── 05-pitch.md                # Apresentação do projeto
+├── docs/                             # Full technical documentation
+│   ├── 01-documentacao-agente.md     # Use case and agent persona
+│   ├── 02-base-conhecimento.md       # Knowledge base strategy
+│   ├── 03-prompts.md                 # System prompt and examples
+│   ├── 04-metricas.md                # Quality evaluation metrics
+│   └── 05-pitch.md                   # Project pitch deck
 │
 └── src/
-    └── app.py                     # Aplicação Streamlit
+    └── app.py                        # Streamlit application
 ```
 
-## 🚀 Como Executar
+---
 
-### 1. Instalar Ollama
+## Example Interactions
+
+**User:** "What is CDI?"
+**Edu:** *"CDI is a benchmark rate used by Brazilian banks. When an investment yields '100% of CDI', it means it tracks that rate. Today CDI is close to the Selic rate. Would you like me to explain the difference between the two?"*
+
+**User:** "Where am I spending the most?"
+**Edu:** *"Looking at your October transactions, your largest expense is housing (R$ 1,380), followed by food (R$ 570). Together they represent nearly 80% of your spending — quite common. Would you like me to walk you through some budgeting strategies?"*
+
+---
+
+## Quality Metrics
+
+| Metric | Objective |
+|---|---|
+| Assertiveness | Does the agent answer what was actually asked? |
+| Safety | Does it avoid fabricating information (anti-hallucination)? |
+| Coherence | Is the response appropriate for the client's profile? |
+
+---
+
+## Architectural Decisions
+
+**Local LLM via Ollama — no external API calls** — Running the model locally means client financial data never leaves the machine. This is not just a privacy feature — it is a core design constraint that shaped the entire stack. For a financial education agent handling personal transaction data, data sovereignty is non-negotiable.
+
+**Teach, not advise — a scope boundary by design** — The agent's persona and system prompt are deliberately constrained to education. This boundary is documented in `docs/01-documentacao-agente.md` and enforced at the prompt level, reducing hallucination risk and regulatory exposure. The distinction between "explaining CDI" and "recommending a CDI investment" is explicit in the agent's behaviour.
+
+**Mocked data as a privacy-safe demonstration layer** — JSON and CSV files simulate a real client profile without using actual banking data. This allows the agent to demonstrate personalisation capabilities in a portfolio context without any data compliance concerns.
+
+**Anti-hallucination as a documented metric** — Rather than treating hallucination as an accepted limitation, `docs/04-metricas.md` defines measurable criteria for safety evaluation. This positions Edu as a production-minded project, not just a demo.
+
+---
+
+## Roadmap
+
+- [x] Local LLM integration via Ollama
+- [x] Streamlit interface with client data context
+- [x] Anti-hallucination strategy documented and measurable
+- [x] Full technical documentation in `docs/`
+- [ ] RAG (Retrieval-Augmented Generation) for dynamic knowledge base queries
+- [ ] Support for real transaction file upload (CSV)
+- [ ] Response confidence scoring
+- [ ] Multi-turn conversation with persistent context
+
+---
+
+## How to Run
+
+### Prerequisites
+
+- Python 3.9 or higher
+- [Ollama](https://ollama.com/) installed
+
+### 1. Pull and serve the model
 
 ```bash
-# Baixar em: ollama.com
 ollama pull gpt-oss
 ollama serve
 ```
 
-### 2. Instalar Dependências
+### 2. Install dependencies
 
 ```bash
 pip install streamlit pandas requests
 ```
 
-### 3. Rodar o Edu
+### 3. Run Edu
 
 ```bash
 streamlit run src/app.py
 ```
 
-## 🎯 Exemplo de Uso
+Access the interface at `http://localhost:8501`.
 
-**Pergunta:** "O que é CDI?"  
-**Edu:** "CDI é uma taxa de referência usada pelos bancos. Quando um investimento rende '100% do CDI', significa que ele acompanha essa taxa. Hoje o CDI está próximo da Selic. Quer que eu explique a diferença entre os dois?"
+---
 
-**Pergunta:** "Onde estou gastando mais?"  
-**Edu:** "Olhando suas transações de outubro, sua maior despesa é moradia (R$ 1.380), seguida de alimentação (R$ 570). Juntas, representam quase 80% dos seus gastos. Isso é bem comum! Quer que eu explique algumas estratégias de organização?"
+## Documentation
 
-## 📊 Métricas de Avaliação
+Full technical documentation — agent specification, knowledge base strategy, system prompts, quality metrics and pitch deck — is available in the [`docs/`](./docs/) directory.
 
-| Métrica | Objetivo |
-|---------|----------|
-| **Assertividade** | O agente responde o que foi perguntado? |
-| **Segurança** | Evita inventar informações (anti-alucinação)? |
-| **Coerência** | A resposta é adequada ao perfil do cliente? |
+---
 
-## 🎬 Diferenciais
+## License
 
-- **Personalização:** Usa os dados do próprio cliente nos exemplos
-- **100% Local:** Roda com Ollama, sem enviar dados para APIs externas
-- **Educativo:** Foco em ensinar, não em vender produtos
-- **Seguro:** Estratégias de anti-alucinação documentadas
+This project is licensed under the [MIT License](LICENSE).
 
-## 📝 Documentação Completa
+---
 
-Toda a documentação técnica, estratégias de prompt e casos de teste estão disponíveis na pasta [`docs/`](./docs/).
+<div align="center">
+
+**Edu** — Financial education grounded in your own data, running entirely on your machine.
+
+Python · Streamlit · Ollama · Local LLM
+
+</div>
